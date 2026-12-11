@@ -20,6 +20,7 @@ const VALIDATED = new Set([
 
 const REFUSED = new Set([
   'accepte_par_sg_refuse_par_tr',
+  'refuse_par_sg',
   'refuse_par_sg_refuse_par_tr',
   'refuse_par_sg_accepte_par_tr',
 ])

@@ -175,6 +175,8 @@ public class SortieService {
         boolean isDetteInscriptionNulle = membre.getDetteInscription() == null || membre.getDetteInscription().compareTo(BigDecimal.ZERO) == 0;
 
         boolean hasNoUnpaidLoan = membre.getDette() == null || membre.getDette().compareTo(BigDecimal.ZERO) == 0;
+        boolean hasNoPendingLoan = sortieRepository.findByMembreIdAndRaisonAndStatutIn(membreId, "pret",
+                java.util.EnumSet.of(StatutSortie.en_attente_secretaire_general, StatutSortie.en_attente_tresorier)).isEmpty();
 
         StringBuilder reason = new StringBuilder();
         if (!isInscriptionPayee) {
@@ -191,6 +193,9 @@ public class SortieService {
         }
         if (!hasNoUnpaidLoan) {
             reason.append("Vous avez déjà un emprunt non remboursé. ");
+        }
+        if (!hasNoPendingLoan) {
+            reason.append("Vous avez déjà une demande d'emprunt en attente de validation. ");
         }
 
         if (reason.length() > 0) {
@@ -286,6 +291,19 @@ public class SortieService {
                             + ".");
         }
 
+        // Les retraits déjà demandés et pas encore reçus comptent aussi.
+        BigDecimal retraitsEnCours = sortieRepository.findByMembreIdAndRaisonAndStatutIn(membreId, "retrait",
+                        java.util.EnumSet.of(StatutSortie.en_attente_secretaire_general, StatutSortie.en_attente_tresorier,
+                                StatutSortie.accepte_par_sg_accepte_par_tr))
+                .stream().map(Sortie::getMontant).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal disponible = epargneActuelle.subtract(retraitsEnCours);
+        if (montant.compareTo(disponible) > 0) {
+            throw new IllegalStateException(
+                    "Montant trop élevé : vous avez déjà " + formatMontant(retraitsEnCours)
+                            + " de retraits en cours. Vous pouvez encore retirer "
+                            + formatMontant(disponible.max(BigDecimal.ZERO)) + ".");
+        }
+
         Sortie sortie = Sortie.builder()
                 .montant(montant)
                 .membre(membre)
@@ -328,7 +346,7 @@ public class SortieService {
             throw new IllegalStateException("Impossible de refuser par le Secrétaire Général. Statut actuel invalide: " + sortie.getStatut());
         }
 
-        sortie.setStatut(StatutSortie.refuse_par_sg_refuse_par_tr);
+        sortie.setStatut(StatutSortie.refuse_par_sg);
         Sortie saved = sortieRepository.save(sortie);
         log.info("[SORTIE - REFUS SG] La demande d'aide {} a été refusée par le SG. Statut actuel: {}",
                 sortieId, saved.getStatut());
@@ -343,6 +361,13 @@ public class SortieService {
 
         if (sortie.getStatut() != StatutSortie.en_attente_tresorier) {
             throw new IllegalStateException("Impossible d'accepter par le Trésorier. Statut actuel invalide: " + sortie.getStatut());
+        }
+
+        if ("pret".equals(sortie.getRaison())) {
+            BigDecimal detteMembre = sortie.getMembre().getDette();
+            if (detteMembre != null && detteMembre.compareTo(BigDecimal.ZERO) > 0) {
+                throw new IllegalStateException("Ce membre a déjà un emprunt non remboursé. Refusez cette demande.");
+            }
         }
 
         sortie.setStatut(StatutSortie.accepte_par_sg_accepte_par_tr);
@@ -482,6 +507,11 @@ public class SortieService {
             log.info("[SORTIE - MISE À JOUR CAISSE] Montant de {} retiré de la caisse de solidarité. Nouveau solde caisse: {}",
                     sortie.getMontant(), parametres.getCaisseSolidarites());
         } else if (sortie.getRaison() != null && "retrait".equals(sortie.getRaison())) {
+            BigDecimal epargneMembre = sortie.getMembre().getEpargne() != null ? sortie.getMembre().getEpargne() : BigDecimal.ZERO;
+            if (sortie.getMontant().compareTo(epargneMembre) > 0) {
+                throw new IllegalStateException("Votre épargne (" + formatMontant(epargneMembre)
+                        + ") ne suffit plus pour ce retrait de " + formatMontant(sortie.getMontant()) + ".");
+            }
             ParametresGeneraux parametres = parametresGenerauxService.getParametres();
             BigDecimal caisseEpargnes = parametres.getCaisseEpargnes() != null ? parametres.getCaisseEpargnes() : BigDecimal.ZERO;
 

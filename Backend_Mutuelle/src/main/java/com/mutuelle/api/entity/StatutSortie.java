@@ -7,5 +7,6 @@ public enum StatutSortie {
     accepte_par_sg_accepte_par_tr,
     refuse_par_sg_accepte_par_tr,
     refuse_par_sg_refuse_par_tr,
+    refuse_par_sg,
     recue_par_membre
 }

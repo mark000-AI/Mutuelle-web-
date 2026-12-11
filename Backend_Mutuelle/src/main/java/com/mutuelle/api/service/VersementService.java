@@ -47,6 +47,10 @@ public class VersementService {
             throw new IllegalArgumentException("L'inscription de ce membre est déjà soldée.");
         }
 
+        if (!versementRepository.findByMembreIdAndRaisonAndStatut(membreId, RaisonVersement.inscription, StatutVersement.en_attente).isEmpty()) {
+            throw new IllegalStateException("Une demande d'inscription est déjà en attente de validation par le trésorier.");
+        }
+
         if (montant == null || montant.compareTo(montantRequis) != 0) {
             throw new IllegalArgumentException("Le montant reçu ne correspond pas au reste d'inscription dû (" + montantRequis + ")");
         }
@@ -86,6 +90,16 @@ public class VersementService {
             throw new IllegalArgumentException("Le montant du versement (" + montant + ") dépasse la dette de solidarité actuelle (" + detteActuelle + ")");
         }
 
+        // Les demandes déjà en attente comptent : leur total ne doit pas dépasser la dette.
+        BigDecimal dejaEnAttente = versementRepository
+                .findByMembreIdAndRaisonAndStatut(membreId, RaisonVersement.solidarite, StatutVersement.en_attente)
+                .stream().map(Versement::getMontant).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal resteDemandable = detteActuelle.subtract(dejaEnAttente);
+        if (montant.compareTo(resteDemandable) > 0) {
+            throw new IllegalArgumentException("Le montant dépasse ce qui reste à payer (" + resteDemandable.max(BigDecimal.ZERO)
+                    + " FCFA) : " + dejaEnAttente + " FCFA sont déjà en attente de validation.");
+        }
+
         Versement versement = Versement.builder()
                 .montant(montant)
                 .membre(membre)
@@ -110,6 +124,11 @@ public class VersementService {
 
         if (montant == null || montant.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Le montant doit être supérieur à zéro");
+        }
+        // Même règle que l'écran : 500 FCFA minimum, par paliers de 25 FCFA.
+        if (montant.compareTo(new BigDecimal("500")) < 0
+                || montant.remainder(new BigDecimal("25")).compareTo(BigDecimal.ZERO) != 0) {
+            throw new IllegalArgumentException("Le versement d'épargne doit être d'au moins 500 FCFA, par paliers de 25 FCFA.");
         }
 
         Versement versement = Versement.builder()
@@ -156,6 +175,20 @@ public class VersementService {
 
         if (versement.getStatut() != StatutVersement.en_attente) {
             throw new IllegalStateException("Le versement n'est pas en attente, statut actuel : " + versement.getStatut());
+        }
+
+        // On ne valide pas un paiement plus grand que ce qui reste dû (doublon, demandes cumulées).
+        if (versement.getRaison() == RaisonVersement.inscription || versement.getRaison() == RaisonVersement.solidarite) {
+            Membre m = versement.getMembre();
+            BigDecimal resteDu = versement.getRaison() == RaisonVersement.inscription
+                    ? m.getDetteInscription() : m.getDetteSolidarite();
+            if (resteDu == null) {
+                resteDu = BigDecimal.ZERO;
+            }
+            if (versement.getMontant().compareTo(resteDu) > 0) {
+                throw new IllegalStateException("Ce versement (" + versement.getMontant()
+                        + " FCFA) dépasse ce que le membre doit encore (" + resteDu + " FCFA). Refusez-le.");
+            }
         }
 
         versement.setStatut(StatutVersement.accepte);

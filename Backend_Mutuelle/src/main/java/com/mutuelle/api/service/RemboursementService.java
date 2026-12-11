@@ -243,6 +243,10 @@ public class RemboursementService {
             throw new IllegalStateException("L'emprunt est déjà remboursé");
         }
 
+        if (Boolean.TRUE.equals(pret.getPenaliteAppliquee())) {
+            throw new IllegalStateException("Une pénalité a déjà été appliquée pour le retard de cet emprunt.");
+        }
+
         LocalDateTime now = simulationClock.now();
         if (now.isBefore(pret.getDateEcheance())) {
             throw new IllegalStateException(
@@ -271,6 +275,8 @@ public class RemboursementService {
 
         membre.setEpargne(epargneActuelle.subtract(montantADeduire));
         membreRepository.save(membre);
+        pret.setPenaliteAppliquee(true);
+        pretRepository.save(pret);
 
         BigDecimal caisseEpargnes = params.getCaisseEpargnes() != null ? params.getCaisseEpargnes() : BigDecimal.ZERO;
         params.setCaisseEpargnes(caisseEpargnes.subtract(montantADeduire));

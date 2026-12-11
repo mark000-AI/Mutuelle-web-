@@ -42,6 +42,10 @@ export function getSortieStatut(statut) {
       label: 'Refusée (TR)',
       badge: BADGE.danger,
     },
+    refuse_par_sg: {
+      label: 'Refusée (SG)',
+      badge: BADGE.danger,
+    },
     refuse_par_sg_refuse_par_tr: {
       label: 'Refusée (SG)',
       badge: BADGE.danger,
