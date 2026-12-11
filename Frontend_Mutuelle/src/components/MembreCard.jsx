@@ -34,7 +34,12 @@ export default function MembreCard({ membre: m, showFinances = true, onEdit }) {
           <p className="membre-card-mail">{m.couriel}</p>
           <p className="membre-card-phone">{m.telephone || '—'}</p>
         </div>
-        <StatutBadge type="membre" statut={m.etat} />
+        {/* « À jour » ne concerne que la solidarité : un membre qui n'a pas payé
+            son inscription n'est pas présenté comme à jour. */}
+        <StatutBadge
+          type="membre"
+          statut={m.etat === 'a jour' && !m.inscriptionPayee ? 'non a jour' : m.etat}
+        />
       </div>
 
       <div className="membre-status-chips" aria-label="Statut cotisations">
@@ -59,6 +64,7 @@ export default function MembreCard({ membre: m, showFinances = true, onEdit }) {
           <span>Épargne {formatMoney(m.epargne)}</span>
           <span>Intérêts {formatMoney(m.interet)}</span>
           <span>Dette prêt {formatMoney(m.dette)}</span>
+          <span>Dette inscription {formatMoney(m.detteInscription)}</span>
           <span>Dette solidarité {formatMoney(m.detteSolidarite)}</span>
         </div>
       ) : null}

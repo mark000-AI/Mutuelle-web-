@@ -1131,11 +1131,20 @@ button {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   gap: 4px;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  /* Le bord droit s'estompe : on voit qu'il y a d'autres boutons en faisant glisser. */
+  -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent);
+  padding-right: 56px;
 }
 
 .bureau-bottom-nav-scroll::-webkit-scrollbar {
-  display: none;
+  height: 3px;
+}
+
+.bureau-bottom-nav-scroll::-webkit-scrollbar-thumb {
+  background: rgba(13, 31, 60, 0.25);
+  border-radius: 3px;
 }
 
 .bureau-bottom-nav-scroll .bureau-bottom-item {

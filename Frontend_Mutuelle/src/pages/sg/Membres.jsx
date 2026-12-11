@@ -34,6 +34,7 @@ export default function SgMembres() {
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
+  const [editingId, setEditingId] = useState(null)
 
   const loadMembres = async () => {
     setLoading(true)
@@ -64,7 +65,22 @@ export default function SgMembres() {
   }, [membres, search, etatFilter])
 
   const openCreate = () => {
+    setEditingId(null)
     setForm(emptyForm)
+    setFormError('')
+    setSuccessMsg('')
+    setSheetOpen(true)
+  }
+
+  const openEdit = (m) => {
+    setEditingId(m.id)
+    setForm({
+      nom: m.nom || '',
+      prenom: m.prenom || '',
+      couriel: m.couriel || '',
+      telephone: m.telephone || '',
+      inscriptionPayee: !!m.inscriptionPayee,
+    })
     setFormError('')
     setSuccessMsg('')
     setSheetOpen(true)
@@ -85,19 +101,31 @@ export default function SgMembres() {
     }
     setSubmitting(true)
     try {
-      await api.createMembre({
-        nom: form.nom.trim(),
-        prenom: form.prenom.trim() || undefined,
-        couriel: form.couriel.trim(),
-        telephone: phone,
-        inscriptionPayee: form.inscriptionPayee,
-      })
-      setSuccessMsg('Membre créé. Mot de passe temporaire : MonMot2Passe!')
+      if (editingId) {
+        await api.updateMembre(editingId, {
+          nom: form.nom.trim(),
+          prenom: form.prenom.trim() || null,
+          couriel: form.couriel.trim(),
+          telephone: phone,
+        })
+        setSuccessMsg('Fiche du membre mise à jour.')
+      } else {
+        const cree = await api.createMembre({
+          nom: form.nom.trim(),
+          prenom: form.prenom.trim() || undefined,
+          couriel: form.couriel.trim(),
+          telephone: phone,
+          inscriptionPayee: form.inscriptionPayee,
+        })
+        setSuccessMsg(
+          `Membre créé. Mot de passe provisoire à lui remettre : ${cree?.motDePasseProvisoire ?? '—'} (il le changera à sa première connexion).`,
+        )
+      }
       setSheetOpen(false)
       await loadMembres()
     } catch (err) {
       setFormError(
-        err instanceof Error ? err.message : 'Création impossible',
+        err instanceof Error ? err.message : 'Enregistrement impossible',
       )
     } finally {
       setSubmitting(false)
@@ -181,7 +209,7 @@ export default function SgMembres() {
       ) : (
         <ul className="membre-list">
           {filtered.map((m) => (
-            <MembreCard key={m.id} membre={m} />
+            <MembreCard key={m.id} membre={m} onEdit={openEdit} />
           ))}
         </ul>
       )}
@@ -206,7 +234,7 @@ export default function SgMembres() {
           >
             <div className="sheet-handle" aria-hidden="true" />
             <header className="sheet-header">
-              <h2 id="create-membre-title">Nouveau membre</h2>
+              <h2 id="create-membre-title">{editingId ? 'Modifier la fiche' : 'Nouveau membre'}</h2>
               <button
                 type="button"
                 className="sheet-close btn-touch"
@@ -286,17 +314,19 @@ export default function SgMembres() {
                 </p>
               </div>
 
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={form.inscriptionPayee}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, inscriptionPayee: e.target.checked }))
-                  }
-                  disabled={submitting}
-                />
-                <span>Inscription déjà payée</span>
-              </label>
+              {editingId ? null : (
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={form.inscriptionPayee}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, inscriptionPayee: e.target.checked }))
+                    }
+                    disabled={submitting}
+                  />
+                  <span>Inscription déjà payée</span>
+                </label>
+              )}
 
               {formError ? (
                 <div className="form-error form-error-light" role="alert">
