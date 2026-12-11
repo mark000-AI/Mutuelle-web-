@@ -22,6 +22,9 @@ public class MembreService {
     @Autowired
     private PasswordService passwordService;
 
+    @Autowired
+    private ParametresGenerauxService parametresGenerauxService;
+
     public List<Membre> getAllMembres() {
         return membreRepository.findAll();
     }
@@ -87,6 +90,12 @@ public class MembreService {
 
         boolean isInscriptionPayee = request.getInscriptionPayee() != null ? request.getInscriptionPayee() : false;
 
+        // Un nouveau membre qui n'a pas encore payé doit le montant d'inscription prévu
+        // dans les paramètres. Avant, sa dette valait 0 et il ne pouvait pas payer.
+        java.math.BigDecimal detteInscription = isInscriptionPayee
+                ? java.math.BigDecimal.ZERO
+                : parametresGenerauxService.getParametres().getMontantInscription();
+
         Membre membre = Membre.builder()
                 .nom(request.getNom())
                 .prenom(request.getPrenom())
@@ -96,7 +105,7 @@ public class MembreService {
                 .compteVerifie(false)
                 .inscriptionPayee(isInscriptionPayee)
                 .solidaritePayee(false)
-                .detteInscription(java.math.BigDecimal.ZERO)
+                .detteInscription(detteInscription)
                 .detteSolidarite(java.math.BigDecimal.ZERO)
                 .build();
 

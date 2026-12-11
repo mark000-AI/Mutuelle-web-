@@ -34,7 +34,9 @@ public class Versement {
     private LocalDateTime dateVersement;
 
     @NotNull(message = "Le membre effectuant le versement est obligatoire")
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    // Chargé tout de suite : sinon les listes de versements plantent (erreur 500)
+    // quand le serveur veut afficher le nom du membre.
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
     @JoinColumn(name = "membre_id", nullable = false)
     private Membre membre;
 
