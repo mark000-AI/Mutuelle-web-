@@ -138,7 +138,9 @@ class ApiApplicationTests {
         assertFalse(membre.getCompteVerifie());
 
         // Modification du mot de passe
-        Membre updated = membreService.modifierMotDePasse(membre.getId(), "NouveauMotDePasse123!");
+        // À l'activation, le membre donne le mot de passe provisoire remis par le SG
+        Membre updated = membreService.modifierMotDePasse(membre.getId(), "NouveauMotDePasse123!",
+                membre.getMotDePasseProvisoire());
 
         // Le compte doit être marqué vérifié et le mot de passe mis à jour
         assertTrue(updated.getCompteVerifie());
@@ -177,12 +179,14 @@ class ApiApplicationTests {
         Membre membre = membreService.enregistrerMembre(request);
         ouvrirExercicePourTests();
 
-        Versement versement = versementService.demanderInscription(membre.getId(), new BigDecimal("750000.00"));
+        // Le nouveau membre doit son inscription + sa part du renflouement de l'exercice
+        BigDecimal du = membreRepository.findById(membre.getId()).orElseThrow().getDetteInscription();
+        Versement versement = versementService.demanderInscription(membre.getId(), du);
 
         assertNotNull(versement.getId());
         assertEquals(StatutVersement.en_attente, versement.getStatut());
         assertEquals(RaisonVersement.inscription, versement.getRaison());
-        assertEquals(new BigDecimal("750000.00"), versement.getMontant());
+        assertEquals(0, du.compareTo(versement.getMontant()));
         assertEquals(membre.getId(), versement.getMembre().getId());
     }
 
@@ -199,7 +203,9 @@ class ApiApplicationTests {
         Membre membre = membreService.enregistrerMembre(request);
         ouvrirExercicePourTests();
 
-        Versement versement = versementService.demanderInscription(membre.getId(), new BigDecimal("750000.00"));
+        // Le nouveau membre doit son inscription + sa part du renflouement de l'exercice
+        BigDecimal du = membreRepository.findById(membre.getId()).orElseThrow().getDetteInscription();
+        Versement versement = versementService.demanderInscription(membre.getId(), du);
 
         // Vérifier les versements en attente
         List<Versement> enAttente = versementService.obtenirVersementsEnAttente();
@@ -214,9 +220,9 @@ class ApiApplicationTests {
         Membre membreMisAJour = membreRepository.findById(membre.getId()).orElseThrow();
         assertTrue(membreMisAJour.getInscriptionPayee());
 
-        // La caisse des inscriptions doit avoir augmenté de 750000.00
+        // La caisse des inscriptions doit avoir augmenté du montant payé
         ParametresGeneraux params = parametresGenerauxRepository.findBySingletonGuard((byte) 1).orElseThrow();
-        assertEquals(0, params.getCaisseInscriptions().compareTo(new BigDecimal("750000.00")));
+        assertEquals(0, params.getCaisseInscriptions().compareTo(du));
     }
 
     @Test
@@ -232,7 +238,9 @@ class ApiApplicationTests {
         Membre membre = membreService.enregistrerMembre(request);
         ouvrirExercicePourTests();
 
-        Versement versement = versementService.demanderInscription(membre.getId(), new BigDecimal("750000.00"));
+        // Le nouveau membre doit son inscription + sa part du renflouement de l'exercice
+        BigDecimal du = membreRepository.findById(membre.getId()).orElseThrow().getDetteInscription();
+        Versement versement = versementService.demanderInscription(membre.getId(), du);
 
         // Refuser le versement
         Versement versementRefuse = versementService.refuserVersement(versement.getId());

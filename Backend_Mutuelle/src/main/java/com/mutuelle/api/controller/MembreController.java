@@ -34,12 +34,15 @@ public class MembreController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Membre> updateMembre(@PathVariable String id, @Valid @RequestBody Membre membre) {
+    public ResponseEntity<?> updateMembre(@PathVariable String id, @Valid @RequestBody Membre membre) {
+        if (membreService.getMembreById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
         try {
             Membre updated = membreService.updateMembre(id, membre);
             return ResponseEntity.ok(updated);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.badRequest().body(new com.mutuelle.api.dto.LoginResponse(false, e.getMessage(), null));
         }
     }
 

@@ -8,6 +8,7 @@ export default function ActiverCompte() {
   const membre = session?.user
   const navigate = useNavigate()
 
+  const [provisoire, setProvisoire] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -29,7 +30,7 @@ export default function ActiverCompte() {
 
     setLoading(true)
     try {
-      await api.modifierMotDePasse(membre.id, password)
+      await api.modifierMotDePasse(membre.id, password, provisoire)
       navigate(getHomePath(), { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Modification impossible')
@@ -62,6 +63,22 @@ export default function ActiverCompte() {
         </p>
 
         <form className="gate-form" onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="form-label" htmlFor="temp-password">
+              Mot de passe provisoire (remis par le secrétaire général)
+            </label>
+            <input
+              id="temp-password"
+              className="form-control"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={provisoire}
+              onChange={(e) => setProvisoire(e.target.value)}
+              required
+              disabled={loading}
+            />
+          </div>
+
           <div className="form-group">
             <label className="form-label" htmlFor="new-password">
               Nouveau mot de passe
@@ -114,7 +131,7 @@ export default function ActiverCompte() {
           <button
             type="submit"
             className="btn btn-accent btn-block btn-touch"
-            disabled={loading || !password || !confirm}
+            disabled={loading || !provisoire || !password || !confirm}
           >
             {loading ? 'Activation…' : 'Activer mon compte'}
           </button>
