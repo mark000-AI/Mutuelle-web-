@@ -22,7 +22,10 @@ services:
       retries: 10
 
   api:
-    build: ./Backend_Mutuelle
+    build:
+      context: ./Backend_Mutuelle
+      # Construire avec la connexion internet du PC (sur certains PC, Docker n'a pas internet pendant la construction)
+      network: host
     restart: unless-stopped
     environment:
       SERVER_PORT: 8080
@@ -38,7 +41,10 @@ services:
         condition: service_healthy
 
   web:
-    build: ./Frontend_Mutuelle
+    build:
+      context: ./Frontend_Mutuelle
+      # Construire avec la connexion internet du PC (sur certains PC, Docker n'a pas internet pendant la construction)
+      network: host
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-80}:80"
