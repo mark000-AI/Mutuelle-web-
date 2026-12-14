@@ -12,5 +12,6 @@ public interface SortieRepository extends JpaRepository<Sortie, String> {
     List<Sortie> findByStatut(StatutSortie statut);
     List<Sortie> findByStatutOrderByDateSortieDesc(StatutSortie statut);
     List<Sortie> findByMembreId(String membreId);
+    List<Sortie> findByMembreIdAndRaisonAndStatutIn(String membreId, String raison, java.util.Collection<StatutSortie> statuts);
     List<Sortie> findAllByOrderByDateSortieDesc();
 }

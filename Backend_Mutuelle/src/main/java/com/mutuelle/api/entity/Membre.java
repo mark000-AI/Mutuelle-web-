@@ -55,6 +55,15 @@ public class Membre {
     @Column(name = "mot_de_passe", nullable = false)
     private String motDePasse;
 
+    /**
+     * Mot de passe provisoire, propre à ce membre. Rempli seulement dans la réponse
+     * de création pour que le SG puisse le lui remettre ; jamais enregistré en clair.
+     */
+    @Transient
+    @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String motDePasseProvisoire;
+
     @Column(name = "compte_verifie", nullable = false)
     @Builder.Default
     private Boolean compteVerifie = false;

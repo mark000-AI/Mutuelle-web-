@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { useSheetKeyboard } from './hooks/useSheetKeyboard'
 import {
   MembreOnboardingGate,
   RedirectIfAuth,
@@ -56,6 +57,7 @@ import MutuelleRefreshProvider from './components/MutuelleRefreshProvider'
 import BureauMonCompte from './pages/bureau/MonCompte'
 
 function App() {
+  useSheetKeyboard()
   return (
     <MutuelleRefreshProvider>
     <BrowserRouter>

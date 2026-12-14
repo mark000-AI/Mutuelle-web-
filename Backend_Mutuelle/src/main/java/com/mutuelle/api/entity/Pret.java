@@ -63,6 +63,11 @@ public class Pret {
     @Column(name = "date_remboursement")
     private LocalDateTime dateRemboursement;
 
+    /** Une pénalité de retard ne s'applique qu'une seule fois par emprunt. */
+    @Column(name = "penalite_appliquee", nullable = false)
+    @Builder.Default
+    private Boolean penaliteAppliquee = false;
+
     /**
      * Parts de chaque créancier (épargnant) dans la répartition des intérêts du prêt.
      * Clé : id membre ; valeur : part (0–1, ex. 0.35 = 35 %).
