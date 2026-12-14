@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -96,6 +97,8 @@ class VersementControllerTest {
     }
 
     @Test
+    // Le serveur vérifie les rôles : on fait l'appel en tant que trésorier (membre du bureau)
+    @WithMockUser(roles = {"BUREAU", "TRESORIER"})
     void testGetVersementsWithOpenInViewFalseSerializesMembre() throws Exception {
         Membre membre = membreService.enregistrerMembre(CreateMembreRequest.builder()
                 .nom("DJOTIO")

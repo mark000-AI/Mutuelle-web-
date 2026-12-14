@@ -8,6 +8,7 @@ const SESSION_KEY = 'mutuelle_session'
  * @typedef {object} AuthSession
  * @property {AuthType} type
  * @property {object} user
+ * @property {string} token  Jeton JWT renvoyé par l'API
  * @property {string} loggedAt
  */
 
@@ -15,10 +16,18 @@ export function getSession() {
   try {
     const raw = localStorage.getItem(SESSION_KEY)
     if (!raw) return null
-    return /** @type {AuthSession} */ (JSON.parse(raw))
+    const session = /** @type {AuthSession} */ (JSON.parse(raw))
+    // Ancienne session sans jeton (avant sécurisation de l'API) : reconnexion requise
+    if (!session?.token) return null
+    return session
   } catch {
     return null
   }
+}
+
+/** @returns {string | null} */
+export function getToken() {
+  return getSession()?.token ?? null
 }
 
 /** @param {AuthSession} session */

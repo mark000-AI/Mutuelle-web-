@@ -4,6 +4,7 @@ import com.mutuelle.api.dto.LoginRequest;
 import com.mutuelle.api.dto.LoginResponse;
 import com.mutuelle.api.entity.Membre;
 import com.mutuelle.api.entity.Poste;
+import com.mutuelle.api.security.TokenService;
 import com.mutuelle.api.service.MembreService;
 import com.mutuelle.api.service.PosteService;
 import jakarta.validation.Valid;
@@ -16,7 +17,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
 public class AuthController {
 
     @Autowired
@@ -24,6 +24,9 @@ public class AuthController {
 
     @Autowired
     private PosteService posteService;
+
+    @Autowired
+    private TokenService tokenService;
 
     @PostMapping("/login-membre")
     public ResponseEntity<LoginResponse> loginMembre(@Valid @RequestBody LoginRequest request) {
@@ -33,6 +36,7 @@ public class AuthController {
                     .success(true)
                     .message("Connexion réussie en tant que membre")
                     .data(membreOpt.get())
+                    .token(tokenService.forMembre(membreOpt.get()))
                     .build());
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(LoginResponse.builder()
@@ -49,6 +53,7 @@ public class AuthController {
                     .success(true)
                     .message("Connexion réussie au compte à responsabilité : " + posteOpt.get().getIntitule())
                     .data(posteOpt.get())
+                    .token(tokenService.forPoste(posteOpt.get()))
                     .build());
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(LoginResponse.builder()

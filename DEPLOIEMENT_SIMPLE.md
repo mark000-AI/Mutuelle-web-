@@ -100,7 +100,9 @@ cp .env.example .env
 puis modifier `.env` et relancer `docker compose up -d`.
 
 - **Le port 80 est déjà pris** (erreur `port is already allocated`) : mettre par exemple `WEB_PORT=8090` dans `.env`, puis ouvrir `http://localhost:8090`.
-- **Le site sera utilisé par de vraies personnes** : changer `DB_PASSWORD` et `DB_ROOT_PASSWORD` dans `.env` **avant le premier lancement**. Après, il faudrait tout effacer (`down -v`) pour que le changement soit pris en compte.
+- **Le site sera utilisé par de vraies personnes** :
+  - changer `DB_PASSWORD` et `DB_ROOT_PASSWORD` dans `.env` **avant le premier lancement** (après, il faudrait tout effacer avec `down -v` pour que le changement soit pris en compte) ;
+  - changer `JWT_SECRET` (la clé qui protège les connexions) : `openssl rand -hex 32` en génère une. Si on la change plus tard, tout le monde doit simplement se reconnecter.
 
 ## 8. Ça ne marche pas ?
 

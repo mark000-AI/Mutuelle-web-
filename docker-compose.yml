@@ -31,6 +31,8 @@ services:
       DB_NAME: ${DB_NAME:-mutuelle_db}
       DB_USER: ${DB_USER:-mutuelle_user}
       DB_PASSWORD: ${DB_PASSWORD:-mutuelle_pass}
+      # Clé secrète des jetons de connexion (à changer pour un vrai usage)
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-0123456789}
     depends_on:
       db:
         condition: service_healthy
