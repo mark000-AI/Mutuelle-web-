@@ -1,7 +1,11 @@
 # Mutuelle-web-
 Une continuité du projet de mutuelle web commencé par nous aîné l'an passe dans cadre du cours d'IHM
 
-## Lancer le projet sur son PC
+## Déployer (tout lancer en une commande)
+
+Voir **[DEPLOIEMENT_SIMPLE.md](DEPLOIEMENT_SIMPLE.md)** : `docker compose up -d --build` à la racine, puis ouvrir http://localhost.
+
+## Lancer le projet sur son PC pour développer
 
 Il faut **Docker** (pour le serveur et la base de données) et **Node.js** (pour le site web).
 
