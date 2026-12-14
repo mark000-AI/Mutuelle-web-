@@ -8,7 +8,10 @@ import { shouldRefreshForScope } from '../services/serverEvents'
  */
 export function useMutuelleRefreshListener(loadFn, watchScopes = null) {
   const loadRef = useRef(loadFn)
-  loadRef.current = loadFn
+
+  useEffect(() => {
+    loadRef.current = loadFn
+  }, [loadFn])
 
   useEffect(() => {
     const handler = (event) => {
@@ -27,7 +30,10 @@ export function useMutuelleRefreshListener(loadFn, watchScopes = null) {
  */
 export function useMutuelleRefresh(loadFn, watchScopes = null) {
   const loadRef = useRef(loadFn)
-  loadRef.current = loadFn
+
+  useEffect(() => {
+    loadRef.current = loadFn
+  }, [loadFn])
 
   useEffect(() => {
     loadRef.current()
