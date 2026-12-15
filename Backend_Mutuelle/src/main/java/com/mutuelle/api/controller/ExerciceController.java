@@ -11,7 +11,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/exercices")
-@CrossOrigin(origins = "*")
 public class ExerciceController {
 
     @Autowired

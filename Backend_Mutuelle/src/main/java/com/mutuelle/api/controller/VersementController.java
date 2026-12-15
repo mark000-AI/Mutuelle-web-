@@ -11,19 +11,21 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/versements")
-@CrossOrigin(origins = "*")
 public class VersementController {
 
     @Autowired
     private VersementService versementService;
 
     @PostMapping("/inscription")
+
+    @PreAuthorize("@guard.isSelf(#request.membreId)")
     public ResponseEntity<?> demanderInscription(@Valid @RequestBody DemandeInscriptionRequest request) {
         try {
             Versement versement = versementService.demanderInscription(request.getMembreId(), request.getMontant());
@@ -37,6 +39,8 @@ public class VersementController {
     }
 
     @PostMapping("/solidarite")
+
+    @PreAuthorize("@guard.isSelf(#request.membreId)")
     public ResponseEntity<?> demanderSolidarite(@Valid @RequestBody DemandeSolidariteRequest request) {
         try {
             Versement versement = versementService.demanderSolidarite(request.getMembreId(), request.getMontant());
@@ -50,6 +54,8 @@ public class VersementController {
     }
 
     @PostMapping("/epargne")
+
+    @PreAuthorize("@guard.isSelf(#request.membreId)")
     public ResponseEntity<?> demanderEpargne(@Valid @RequestBody DemandeEpargneRequest request) {
         try {
             Versement versement = versementService.demanderEpargne(request.getMembreId(), request.getMontant());
@@ -77,6 +83,8 @@ public class VersementController {
     }
 
     @GetMapping("/membre/{membreId}")
+
+    @PreAuthorize("@guard.isSelfOrBureau(#membreId)")
     public ResponseEntity<List<Versement>> obtenirVersementsDuMembre(
             @PathVariable String membreId,
             @RequestParam(required = false) String raison) {

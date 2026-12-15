@@ -3,6 +3,8 @@
  * vers le frontend après chaque mutation réussie (sans WebSocket).
  */
 
+import { getToken } from './auth'
+
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 /** @type {EventSource | null} */
@@ -10,7 +12,10 @@ let source = null
 let reconnectTimer = null
 
 function streamUrl() {
-  return `${API_BASE}/api/events/stream`
+  // EventSource ne permet pas d'en-tête Authorization : jeton en paramètre
+  const token = getToken()
+  const q = token ? `?access_token=${encodeURIComponent(token)}` : ''
+  return `${API_BASE}/api/events/stream${q}`
 }
 
 function dispatchRefresh(detail) {
@@ -32,6 +37,7 @@ export function connectServerEvents() {
     source.close()
     source = null
   }
+  if (!getToken()) return null
 
   const es = new EventSource(streamUrl())
   source = es

@@ -9,13 +9,13 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/membres")
-@CrossOrigin(origins = "*")
 public class MembreController {
 
     @Autowired
@@ -27,6 +27,8 @@ public class MembreController {
     }
 
     @GetMapping("/{id}")
+
+    @PreAuthorize("@guard.isSelfOrBureau(#id)")
     public ResponseEntity<Membre> getMembreById(@PathVariable String id) {
         return membreService.getMembreById(id)
                 .map(ResponseEntity::ok)
@@ -34,6 +36,7 @@ public class MembreController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("@guard.isSelf(#id) or hasRole('SECRETAIRE_GENERAL')")
     public ResponseEntity<?> updateMembre(@PathVariable String id, @Valid @RequestBody Membre membre) {
         if (membreService.getMembreById(id).isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -57,6 +60,8 @@ public class MembreController {
     }
 
     @PostMapping("/{id}/modifier-mot-de-passe")
+
+    @PreAuthorize("@guard.isSelf(#id)")
     public ResponseEntity<?> modifierMotDePasse(@PathVariable String id, @Valid @RequestBody ModifierMotDePasseRequest request) {
         try {
             Membre updated = membreService.modifierMotDePasse(

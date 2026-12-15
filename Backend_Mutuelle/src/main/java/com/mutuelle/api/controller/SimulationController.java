@@ -14,7 +14,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/simulation")
-@CrossOrigin(origins = "*")
 public class SimulationController {
 
     @Autowired

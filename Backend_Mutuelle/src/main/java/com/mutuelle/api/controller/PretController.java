@@ -6,13 +6,13 @@ import com.mutuelle.api.entity.Remboursement;
 import com.mutuelle.api.service.RemboursementService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/prets")
-@CrossOrigin(origins = "*")
 public class PretController {
 
     @Autowired
@@ -24,6 +24,8 @@ public class PretController {
     }
 
     @GetMapping("/{id}/remboursements")
+
+    @PreAuthorize("@guard.ownsPretOrBureau(#id)")
     public ResponseEntity<List<Remboursement>> obtenirRemboursementsDuPret(@PathVariable String id) {
         return ResponseEntity.ok(remboursementService.obtenirRemboursementsDuPret(id));
     }

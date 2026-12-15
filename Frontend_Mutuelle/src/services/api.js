@@ -1,10 +1,31 @@
-import { setSession, clearSession, updateMembreSession } from './auth'
+import { setSession, clearSession, updateMembreSession, getToken } from './auth'
 
 /** Base API : vide en dev (proxy Vite), URL absolue en prod/PWA réseau. */
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 
 function apiUrl(endpoint) {
   return `${API_BASE}${endpoint}`
+}
+
+/** En-têtes communs : JSON + jeton JWT si connecté. */
+function authHeaders(extra = {}) {
+  const token = getToken()
+  return {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...extra,
+  }
+}
+
+/** Session expirée ou jeton invalide : on déconnecte (AuthGate renvoie vers /connexion). */
+function handleUnauthorized(response, endpoint) {
+  if (response.status === 401 && !endpoint.startsWith('/api/auth/')) {
+    clearSession()
+    throw new Error('Session expirée. Veuillez vous reconnecter.')
+  }
+  if (response.status === 403) {
+    throw new Error('Accès refusé pour ce compte.')
+  }
 }
 
 /**
@@ -16,16 +37,15 @@ async function request(endpoint, options = {}) {
   try {
     response = await fetch(apiUrl(endpoint), {
       ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...(options.headers || {}),
-      },
+      headers: authHeaders(options.headers || {}),
     })
   } catch {
     throw new Error(
       'Impossible de joindre le serveur. Vérifiez que le backend est démarré.',
     )
   }
+
+  handleUnauthorized(response, endpoint)
 
   const raw = await response.text()
   if (!raw) {
@@ -85,6 +105,7 @@ export const api = {
     setSession({
       type: 'membre',
       user: data.data,
+      token: data.token,
       loggedAt: new Date().toISOString(),
     })
     return data
@@ -102,6 +123,7 @@ export const api = {
     setSession({
       type: 'administration',
       user: data.data,
+      token: data.token,
       loggedAt: new Date().toISOString(),
     })
     return data
@@ -215,8 +237,9 @@ export const api = {
   /** @returns {Promise<object|null>} Exercice en cours ou null (204). */
   async getExerciceEnCours() {
     const response = await fetch(apiUrl('/api/exercices/en-cours'), {
-      headers: { 'Content-Type': 'application/json' },
+      headers: authHeaders(),
     })
+    handleUnauthorized(response, '/api/exercices/en-cours')
     if (response.status === 204) return null
     const raw = await response.text()
     if (!raw) {

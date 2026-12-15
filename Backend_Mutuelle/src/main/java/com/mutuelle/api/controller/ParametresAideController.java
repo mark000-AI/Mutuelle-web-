@@ -14,7 +14,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/aides-parametres")
-@CrossOrigin(origins = "*")
 public class ParametresAideController {
 
     @Autowired

@@ -11,13 +11,18 @@ Avant de démarrer le projet, assurez-vous d'avoir installé sur votre machine :
 Le projet contient :
 - `Dockerfile` : Pour construire l'image Docker de l'API (Multi-stage build léger et sécurisé).
 - `docker-compose.yml` : Pour lancer simultanément l'API et MySQL.
-- `.env` : Pour gérer les variables d'environnement (mots de passe, ports, etc.).
+- `.env.example` : modèle des réglages (mots de passe, ports, etc.). Facultatif : sans `.env`, des valeurs par défaut sont utilisées.
 - Le code source Spring Boot dans `src/`.
 
 ## 🚀 Démarrage Rapide avec Docker
 
-1. **Vérifier le fichier `.env`**
-   Un fichier `.env` a été généré à la racine avec des valeurs par défaut. Vous pouvez modifier ces valeurs selon vos besoins.
+1. **Réglages (facultatif)**
+   Le dépôt ne contient pas de fichier `.env` (il est ignoré par git). Ce n'est pas grave : sans lui, les valeurs par défaut de `.env.example` sont utilisées.
+   Pour changer une valeur (par exemple un port déjà pris sur votre PC) :
+   ```bash
+   cp .env.example .env
+   ```
+   puis modifiez `.env`.
 
 2. **Lancer les conteneurs**
    Pour lancer la base de données et l'API Spring Boot, exécutez la commande suivante à la racine :
@@ -67,3 +72,4 @@ Si vous préférez exécuter l'application Spring Boot directement sur votre mac
    ```bash
    ./mvnw spring-boot:run
    ```
+   Le serveur écoute sur `http://localhost:8081`, le port que le site web appelle.

@@ -7,13 +7,13 @@ import com.mutuelle.api.service.PosteService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/postes")
-@CrossOrigin(origins = "*")
 public class PosteController {
 
     @Autowired
@@ -44,6 +44,8 @@ public class PosteController {
     }
 
     @PutMapping("/{id}")
+
+    @PreAuthorize("@guard.isOwnPosteOrSg(#id)")
     public ResponseEntity<Poste> updatePoste(@PathVariable String id, @Valid @RequestBody Poste poste) {
         try {
             Poste updated = posteService.updatePoste(id, poste);

@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/parametres")
-@CrossOrigin(origins = "*")
 public class ParametresController {
 
     @Autowired
