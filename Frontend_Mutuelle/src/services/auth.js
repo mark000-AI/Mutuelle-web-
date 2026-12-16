@@ -1,5 +1,10 @@
 const SESSION_KEY = 'mutuelle_session'
 
+// La session vit dans sessionStorage : fermer l’onglet ou le navigateur déconnecte,
+// et chaque onglet a son propre compte.
+// On efface les sessions enregistrées par les anciennes versions.
+localStorage.removeItem(SESSION_KEY)
+
 /**
  * @typedef {'membre' | 'administration'} AuthType
  */
@@ -13,7 +18,7 @@ const SESSION_KEY = 'mutuelle_session'
 
 export function getSession() {
   try {
-    const raw = localStorage.getItem(SESSION_KEY)
+    const raw = sessionStorage.getItem(SESSION_KEY)
     if (!raw) return null
     return /** @type {AuthSession} */ (JSON.parse(raw))
   } catch {
@@ -23,7 +28,7 @@ export function getSession() {
 
 /** @param {AuthSession} session */
 export function setSession(session) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
   window.dispatchEvent(new Event('auth-change'))
 }
 
@@ -50,7 +55,7 @@ export function updateAdminSession(poste) {
 }
 
 export function clearSession() {
-  localStorage.removeItem(SESSION_KEY)
+  sessionStorage.removeItem(SESSION_KEY)
   window.dispatchEvent(new Event('auth-change'))
 }
 

@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useSheetKeyboard } from './hooks/useSheetKeyboard'
 import {
+  ConfirmLeaveAccount,
+  LeaveAccountDialog,
   MembreOnboardingGate,
   RedirectIfAuth,
   RequireAuth,
@@ -62,7 +64,14 @@ function App() {
     <MutuelleRefreshProvider>
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route
+          path="/"
+          element={
+            <ConfirmLeaveAccount>
+              <Landing />
+            </ConfirmLeaveAccount>
+          }
+        />
         <Route
           path="/connexion"
           element={
@@ -155,6 +164,7 @@ function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <LeaveAccountDialog />
     </BrowserRouter>
     </MutuelleRefreshProvider>
   )

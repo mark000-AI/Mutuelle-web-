@@ -14,7 +14,7 @@
   --border: #e5e7eb;
 
   --text-main: #111827;
-  --text-muted: #6b7280;
+  --text-muted: #4b5563;
   --text-light: #9ca3af;
 
   --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI',
@@ -2218,11 +2218,6 @@ button {
 }
 
 .service-item {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 20px;
-  align-items: start;
-  padding: 28px 0;
   border-top: 1px solid var(--border);
   transition: transform 0.2s ease;
 }
@@ -2243,7 +2238,57 @@ button {
   padding-top: 4px;
 }
 
+.service-summary {
+  display: grid;
+  grid-template-columns: 64px 1fr 28px;
+  gap: 20px;
+  align-items: start;
+  padding: 28px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.service-summary::-webkit-details-marker {
+  display: none;
+}
+
+.service-toggle {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  text-align: center;
+}
+
+.service-toggle::before {
+  content: '+';
+}
+
+.service-details[open] .service-toggle::before {
+  content: '−';
+}
+
+.service-more {
+  padding: 0 48px 28px 84px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.service-more h4 {
+  margin: 8px 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.service-more ul {
+  padding-left: 18px;
+  margin-bottom: 12px;
+}
+
 .service-name {
+  display: block;
   font-size: 22px;
   font-weight: 700;
   color: var(--primary);
@@ -2251,6 +2296,7 @@ button {
 }
 
 .service-desc {
+  display: block;
   font-size: 15px;
   color: var(--text-muted);
   max-width: 52ch;
@@ -2372,9 +2418,13 @@ button {
     display: none;
   }
 
-  .service-item {
-    grid-template-columns: 40px 1fr;
+  .service-summary {
+    grid-template-columns: 40px 1fr 24px;
     gap: 12px;
+  }
+
+  .service-more {
+    padding: 0 0 24px 52px;
   }
 
   .hero-ctas {
@@ -2707,4 +2757,113 @@ button {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Fenêtre de déconnexion : l’écran du compte reste visible, flouté. */
+.leave-overlay {
+  z-index: 1000;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.leave-overlay .sheet-panel {
+  position: relative;
+  padding-top: 40px;
+}
+
+/* La croix au coin supérieur droit de la fenêtre. */
+.leave-actions {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.leave-logout {
+  align-self: center;
+  display: flex;
+  margin: 8px auto 0;
+}
+
+/* Contenu regroupé au centre de la page ; l’alignement des textes ne change pas. */
+.page-centree > :not(.sheet-overlay),
+.bureau-main .page-centree > .sg-page-header {
+  width: 100%;
+  max-width: 560px !important;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* Caisses : une sous l’autre, contenu centré. */
+.page-caisses .caisses-grid {
+  grid-template-columns: 1fr;
+}
+
+.page-caisses .caisse-tile {
+  text-align: center;
+}
+
+.page-caisses > .caisses-actualiser,
+.bureau-main .sg-page.page-caisses > .btn-block.caisses-actualiser.btn-touch {
+  display: flex !important;
+  width: 100% !important;
+  margin: 16px auto 0 !important;
+}
+
+/* Grands écrans : barres de recherche, listes et autres bandes horizontales
+   ramenées aux 3/5 et centrées. La page Paramètres garde sa largeur. */
+@media (min-width: 900px) {
+  .bureau-main .sg-page:not(.page-centree):not(.settings-shell) > :not(.sheet-overlay),
+  .membre-main .membre-page:not(.page-centree) > :not(.sheet-overlay) {
+    width: max(60%, 440px) !important;
+    max-width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    box-sizing: border-box;
+  }
+}
+
+/* Les grands aplats blancs laissent voir le fond ; les cartes restent pleines. */
+/* Bleu ciel très léger sur toute la page. */
+html {
+  background: #eaf6fd;
+}
+
+body,
+.espace-screen,
+.membre-dash,
+.membre-shell,
+.bureau-shell {
+  background: transparent;
+}
+
+.section-mission {
+  background: transparent;
+}
+
+.section-services {
+  background: transparent;
+}
+
+/* Menu de gauche : le bouton actif est entièrement vert, sans trait au bord. */
+@media (min-width: 900px) {
+  .bureau-nav-item.is-active,
+  .bureau-nav-item.has-active-child,
+  .bureau-nav-sub.is-active {
+    background: var(--accent);
+    color: var(--primary);
+    border-left-color: var(--accent);
+  }
+
+  .bureau-nav-item.is-active *,
+  .bureau-nav-item.has-active-child * {
+    color: var(--primary);
+  }
+}
+
+/* Mon compte (membre) : « Changer le mot de passe » et « Déconnexion » alignés comme le reste. */
+.membre-page.page-centree > .btn-block {
+  display: flex !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
 }

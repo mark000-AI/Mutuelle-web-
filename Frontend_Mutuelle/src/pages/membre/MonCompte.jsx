@@ -118,7 +118,7 @@ export default function MembreMonCompte() {
   }
 
   return (
-    <div className="membre-page">
+    <div className="membre-page page-centree">
       <header className="membre-page-header">
         <div>
           <p className="membre-dash-eyebrow">Profil</p>

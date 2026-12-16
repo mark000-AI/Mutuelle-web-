@@ -87,7 +87,7 @@ export default function SgExercices() {
   const hasExerciceOuvert = !!exerciceEnCours
 
   return (
-    <div className="sg-page">
+    <div className="sg-page page-centree">
       <header className="sg-page-header">
         <div>
           <p className="sg-page-eyebrow">Comptabilité</p>

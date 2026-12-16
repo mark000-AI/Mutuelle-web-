@@ -5,18 +5,46 @@ const SERVICES = [
   {
     name: 'Épargne collective',
     desc: 'Constituez une épargne sécurisée et suivez vos soldes au fil des sessions.',
+    points: [
+      'Versement à partir de 500 FCFA, par paliers de 25 FCFA.',
+      'Chaque versement est crédité après validation du trésorier.',
+      'Retrait sur demande, validé par le secrétaire général puis le trésorier.',
+    ],
+    benefit:
+      'Vous mettez de l’argent de côté, vous recevez une part des intérêts des prêts selon votre épargne, et votre capacité d’emprunt grandit avec elle.',
   },
   {
     name: 'Prêts entre membres',
     desc: 'Accédez à des avances à taux maîtrisé, remboursables selon les règles de la mutuelle.',
+    points: [
+      'Montant maximal calculé sur votre épargne, selon le facteur fixé par le bureau.',
+      'Inscription et solidarité à jour, sans autre emprunt en cours.',
+      'Durée limitée ; remboursement possible en plusieurs fois. Un retard entraîne une pénalité.',
+    ],
+    benefit:
+      'Vous financez un besoin au sein de la communauté, avec des règles connues d’avance et un suivi clair de ce qui reste à rembourser.',
   },
   {
     name: 'Caisse de solidarité',
     desc: 'Cotisez ensemble pour soutenir les membres lors des moments difficiles.',
+    points: [
+      'Une cotisation répartie à l’ouverture de chaque exercice.',
+      'Paiement possible en plusieurs fois.',
+      'Votre situation (à jour, non à jour, inactif) dépend du solde restant.',
+    ],
+    benefit:
+      'L’effort est partagé : la caisse permet d’aider un membre quand il en a besoin, y compris vous.',
   },
   {
     name: 'Assistances',
     desc: 'Déposez une demande d’aide ; le bureau examine et valide chaque dossier.',
+    points: [
+      'Aides prévues pour les événements de la vie : décès, maladie, mariage.',
+      'Inscription et solidarité à jour pour faire une demande.',
+      'Validation par le secrétaire général puis le trésorier, puis confirmation de réception.',
+    ],
+    benefit:
+      'Vous êtes soutenu dans les moments importants, avec un montant connu et un dossier que vous pouvez suivre.',
   },
 ]
 
@@ -123,13 +151,28 @@ export default function Landing() {
           <ul className="services-list">
             {SERVICES.map((service, index) => (
               <li className="service-item" key={service.name}>
-                <span className="service-index">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <div>
-                  <h3 className="service-name">{service.name}</h3>
-                  <p className="service-desc">{service.desc}</p>
-                </div>
+                <details className="service-details">
+                  <summary className="service-summary">
+                    <span className="service-index">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <span>
+                      <span className="service-name">{service.name}</span>
+                      <span className="service-desc">{service.desc}</span>
+                    </span>
+                    <span className="service-toggle" aria-hidden="true" />
+                  </summary>
+                  <div className="service-more">
+                    <h4>Points essentiels</h4>
+                    <ul>
+                      {service.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                    <h4>Pour vous, membre</h4>
+                    <p>{service.benefit}</p>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
