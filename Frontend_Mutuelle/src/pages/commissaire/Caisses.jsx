@@ -25,7 +25,7 @@ export default function CommissaireCaisses() {
   useMutuelleRefresh(load, null)
 
   return (
-    <div className="sg-page">
+    <div className="sg-page page-centree page-caisses">
       <header className="sg-page-header">
         <div>
           <p className="sg-page-eyebrow">Contrôle</p>

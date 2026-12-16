@@ -1,0 +1,41 @@
+/* Fond à motifs animé, mis de côté. Pour le remettre : ajouter
+   import './motif-fond.css'
+   dans src/main.jsx, sous import './index.css'. */
+
+/* Fond à motifs : légèrement flouté, sous un voile bleu clair pour la lisibilité. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -12px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(228, 240, 251, 0.86), rgba(228, 240, 251, 0.86)),
+    url('/motif-fond.svg') 0 0 / 420px 420px;
+  filter: blur(1.5px);
+}
+
+/* Les motifs s’éclairent doucement puis s’atténuent, à intervalles réguliers. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: -12px;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/motif-lueur.svg') 0 0 / 420px 420px;
+  filter: blur(2px);
+  opacity: 0;
+  animation: motif-lueur 4s ease-in-out infinite;
+}
+
+@keyframes motif-lueur {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.55; }
+}
+
+/* Pas d’animation si l’utilisateur a demandé à la réduire. */
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    animation: none;
+  }
+}

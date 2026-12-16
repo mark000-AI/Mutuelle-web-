@@ -33,15 +33,12 @@ export default function TrCaisses() {
 
 
   return (
-    <div className="sg-page">
+    <div className="sg-page page-centree page-caisses">
       <header className="sg-page-header">
         <div>
           <p className="sg-page-eyebrow">Trésorerie</p>
           <h1 className="sg-page-title">Caisses</h1>
         </div>
-        <button type="button" className="btn btn-primary btn-touch" onClick={load}>
-          Actualiser
-        </button>
       </header>
 
       <p className="sheet-hint" style={{ marginBottom: 16 }}>
@@ -50,6 +47,9 @@ export default function TrCaisses() {
       </p>
 
       <CaissesOverview parametres={parametres} loading={loading} error={error} />
+      <button type="button" className="btn btn-primary btn-block btn-touch caisses-actualiser" onClick={load}>
+        Actualiser
+      </button>
 
       {parametres && !loading ? (
         <div className="params-readonly" style={{ marginTop: 24 }}>

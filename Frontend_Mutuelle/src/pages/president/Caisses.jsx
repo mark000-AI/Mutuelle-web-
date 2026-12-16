@@ -24,17 +24,17 @@ export default function PresidentCaisses() {
 
 
   return (
-    <div className="sg-page">
+    <div className="sg-page page-centree page-caisses">
       <header className="sg-page-header">
         <div>
           <p className="sg-page-eyebrow">Présidence</p>
           <h1 className="sg-page-title">Caisses</h1>
         </div>
-        <button type="button" className="btn btn-primary btn-touch" onClick={load}>
-          Actualiser
-        </button>
       </header>
       <CaissesOverview parametres={parametres} loading={loading} error={error} />
+      <button type="button" className="btn btn-primary btn-block btn-touch caisses-actualiser" onClick={load}>
+        Actualiser
+      </button>
     </div>
   )
 }

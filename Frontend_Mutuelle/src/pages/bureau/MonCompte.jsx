@@ -87,7 +87,7 @@ export default function BureauMonCompte() {
   const posteLabel = POSTE_LABELS[poste?.intitule] || poste?.intitule || 'Bureau'
 
   return (
-    <div className="sg-page">
+    <div className="sg-page page-centree">
       <header className="sg-page-header">
         <div>
           <p className="sg-page-eyebrow">Profil</p>
